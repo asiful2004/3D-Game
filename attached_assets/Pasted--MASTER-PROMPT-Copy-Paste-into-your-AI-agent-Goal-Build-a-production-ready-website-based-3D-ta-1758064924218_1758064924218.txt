@@ -1,0 +1,232 @@
+✅ MASTER PROMPT (Copy-Paste into your AI agent)
+
+Goal: Build a production-ready, website-based 3D tactical arena shooter (Deathmatch) with account system, matchmaking + bot fill, desktop & mobile specific UI/controls, and a marketing website (Home + Contact). The whole project must be bug-free, secure, and optimized for both PC and Phones.
+
+1) Tech Stack (strongly prefer)
+
+Frontend (Game + Site): TypeScript, React + Vite, Babylon.js (or Three.js) for WebGL 3D, Zustand/Redux for client state, TailwindCSS + Headless UI.
+
+Server (Game/Matchmaking): Node.js (TypeScript), Express, Colyseus (or custom Socket.io rooms) for authoritative server tick; Redis for pub/sub; PostgreSQL (Prisma ORM) for auth & persistence.
+
+Infra & DevOps: Docker + docker-compose, Nginx reverse proxy, HTTPS via Let’s Encrypt. CI: GitHub Actions (lint/test/build). Env: .env templates.
+
+Performance Targets: 60 FPS PC (mid-range GPU), 30–60 FPS mobile; input-to-fire < 120ms on 60–100ms ping; draw calls < 1.2k; total textures < 150MB (PC), < 60MB (mobile).
+
+2) Features (must implement)
+Website
+
+Public pages: Home (game info, screenshots/gifs, “Play Now”), Contact (form → sends email/webhook to Admin).
+
+Auth: Register/Login/Logout with email + password (bcrypt + JWT httpOnly cookie). If player quits game, next time must login again.
+
+Responsive: Desktop & Mobile layouts.
+
+Admin basics: View Contact submissions in DB (simple dashboard route, protected).
+
+Game (Browser)
+
+Mode: Free-for-all Deathmatch. Target score &/or 10-minute timer. Auto end → scoreboard → return to lobby.
+
+Matchmaking:
+
+Join existing match if capacity not full.
+
+If no players in a match → spawn bots.
+
+If players are few (below threshold, e.g., <6 of 10) → auto-fill bots to keep action intense.
+
+Bots: Basic navmesh, seek & shoot behavior, dynamic difficulty (aim cone, reaction, strafe).
+
+HUD/UI (Valorant-inspired, original art): Minimalist tactical HUD (HP, armor, ammo, crosshair, killfeed, mini-map radar, timer, score, K/D). Kill banners & “ACE/MULTI-KILL” style text—own design, not copied.
+
+Guns: One rifle + one pistol baseline; recoil pattern, spread bloom, ADS, reload, muzzle flash, tracer, shell ejection. Original fire/kill sounds (provide placeholders + generation prompts).
+
+Effects: Original hit sparks, headshot ping, death dissolve/ragdoll. Post-processing: vignette, color grading, mild chromatic aberration toggle.
+
+Maps: 1 compact arena (verticality + cover). Lightmapped or baked AO. Mobile-friendly LODs.
+
+Netcode: Authoritative server, client prediction + server reconciliation; lag compensation (hitbox rewind); snapshot interpolation.
+
+Anti-cheat (basic): Server-side validation for fire rate, movement speed, no-clip, impossible headshot angles.
+
+Input:
+
+PC: WASD, mouse look, LMB fire, RMB ADS, R reload, Space jump, Shift sprint, ESC menu.
+
+Mobile: Dedicated UI layout—left thumbstick (move), right drag (look), large buttons (fire/ADS/reload/jump), aim assist cone (mild).
+
+Separate UI themes and control schemes auto-applied by user-agent/device size; toggleable in settings.
+
+3) Deliverables & Structure
+
+Monorepo with apps/:
+
+apps/web (marketing + login/register + “Play” launcher)
+
+apps/game-client (React + Babylon.js)
+
+apps/game-server (Node + Colyseus/Socket.io, authoritative)
+
+packages/shared (types, constants, protocol)
+
+Folder anatomy:
+
+apps/game-client/src/game/ → scenes, entities, systems (ECS), input, HUD, audio, assets.
+
+apps/game-server/src/ → rooms, matchmaking, physics, bots, validation, persistence.
+
+apps/web/src/ → pages (Home, Contact, Auth), components, API client.
+
+prisma/ → schema for users, matches, stats, contact messages.
+
+Scripts: dev, build, start, lint, test, seed.
+
+Docker: docker-compose.yml standing up web, game-server, PostgreSQL, Redis, Nginx.
+
+4) Security/Compliance
+
+JWT in httpOnly cookies; CSRF protection for form posts.
+
+Rate-limit auth & contact APIs.
+
+Never embed secrets in client. Use .env only server-side.
+
+GDPR-style delete account endpoint.
+
+5) Gameplay Details (implement precisely)
+
+Tick rate: 30–60 server ticks/sec; snapshot 20/sec to clients; client interpolate @ render frame.
+
+TTK & feel: Fast but readable (rifle 3 body / 1 head; pistol 4–5 body / 2 head). Recoil increases with spray; reset on burst.
+
+Spawns: Smart respawn away from immediate enemies; spawn protection 1s (no fire).
+
+Scoring: +1 kill, −1 suicide; multi-kill announcements (2/3/4 in <6s windows).
+
+Endgame: Podium screen with K/D, Accuracy, HS%, Damage; option “Play Again” or “Exit to Home”.
+
+Stats: Persist K/D, headshot rate, matches played, win/placement trends.
+
+6) Matchmaking & Bot Logic
+
+Max players per room: 10 (configurable).
+
+Fill with bots to 8–10 players. If more real players join, despawn bots gracefully between rounds.
+
+MMR-light heuristic: recent K/D & accuracy; try to group similar skill when multiple rooms exist.
+
+Auto-requeue on round end.
+
+7) Mobile-Specific
+
+Reduced particles, lower texture size, simplified post-FX.
+
+Larger hitboxes by tiny server-side forgiveness for mobile vs PC (config toggle).
+
+UI: Big buttons, high-contrast HUD, performance toggle (30/60 FPS).
+
+8) Website Requirements
+
+Home: Hero banner, short trailer (MP4/WebM), feature bullets, “How to play”, screenshots, CTA → Login/Play.
+
+Contact: Name, email, message; server-side validation; saves to DB + sends email/webhook; admin list page.
+
+Auth Pages: Register (email verify optional), Login, Forgot/Reset password.
+
+After Quit: User returns to Home; must login again before next play.
+
+9) APIs & DB (Prisma schema sketch)
+
+Tables: User(id, email, passwordHash, createdAt), Match(id, startedAt, endedAt, winner, map), UserMatch(userId, matchId, kills, deaths, headshots, accuracy), ContactMessage(id, name, email, message, createdAt), optional Session/RefreshToken.
+
+Endpoints:
+
+POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout
+
+GET /api/me
+
+POST /api/contact
+
+GET /api/admin/contact (protected)
+
+Game Transport: WebSocket (Colyseus/Socket.io) rooms: join, state, input, fire, hit, kill, respawn, end.
+
+10) Art & Audio (original only)
+
+Generate or include original:
+
+Crosshair set, HUD icons, kill banners, muzzle flashes, impact sparks, UI sfx, gunshots, reloads, headshot bell.
+
+Provide asset prompts (example):
+
+“Create a clean, minimal tactical FPS HUD pack: flat icons for health, armor, ammo; modern neon accent; PNG/SVG, transparent.”
+
+“Design rifle fire/Reload SFX: crisp, punchy, no echo; 44.1kHz WAV; < 0.8s for shots, 1.2s for reload.”
+
+“Make hit marker sound variants: normal, headshot bell with higher pitch; distinct but subtle.”
+
+“Create a compact arena map texture set: concrete, metal, painted walls; PBR, 1k PC / 512px mobile.”
+
+11) Testing & QA
+
+Unit tests (server validation, recoil math); integration tests (auth, contact).
+
+Multiplayer soak test with 20 simulated clients + 10 bots.
+
+Mobile device testing (Chrome Android, Safari iOS).
+
+Checklist: login → lobby → match fill with bots → firefight → killfeed → scoreboard → end → stats saved → quit → requires relogin.
+
+12) Performance & Optimization
+
+Object pooling for bullets, decals, particles.
+
+GPU instancing for repeated props.
+
+Texture atlas & sprite sheets for FX.
+
+Dynamic resolution on mobile if FPS drops.
+
+Net payload budget: < 8KB/s per client average.
+
+13) Deployment
+
+Provide docker-compose.yml to run: web (Vite build + SSR if used), game-server, postgres, redis, nginx.
+
+Nginx config for / → web, /ws → game-server WS upstream.
+
+One-click seed script to create admin user and sample content.
+
+Production build commands in README.
+
+14) Documentation
+
+A top-level README with:
+
+Setup (env vars, DB migrate, dev run)
+
+Controls (PC/Mobile)
+
+Admin routes
+
+How to generate/replace assets
+
+Known limits & future roadmap
+
+Diagrams: client-server flow, tick & reconciliation, matchmaking state machine.
+
+15) Acceptance Criteria (must pass)
+
+Log in, hit “Play”, get into a match within 10s; if no players, bots present.
+
+Stable 60 FPS on mid-range PC; ≥30 FPS on modern phone; no fatal errors.
+
+Shots validated server-side; no speed/rapid-fire exploits.
+
+Original UI/SFX/VFX present (no copyrighted assets).
+
+Quit → back to Home; re-login required to play again.
+
+Contact form persists and emails/admin list works.
+
+Delivery: Provide full source code in a monorepo with all configs, a zipped release artifact, and a short demo video (screen capture) of a full round (join → fight → end → stats).
