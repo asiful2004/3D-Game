@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="description" content="TacticalArena - The ultimate browser-based 3D tactical arena shooter. Fast-paced multiplayer combat with intelligent AI bots." />
+    <meta name="keywords" content="tactical, arena, shooter, 3D, multiplayer, browser game, FPS" />
+    <meta name="author" content="TacticalArena Team" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="TacticalArena - 3D Tactical Arena Shooter" />
+    <meta property="og:description" content="Experience intense 3D tactical combat in your browser. Fast-paced arena battles with intelligent AI bots and competitive multiplayer." />
+    <meta property="og:url" content="https://tacticalarena.com" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content="TacticalArena - 3D Tactical Arena Shooter" />
+    <meta property="twitter:description" content="Experience intense 3D tactical combat in your browser." />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    
+    <!-- Preconnect to external domains -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
+    <!-- Game-specific meta tags -->
+    <meta name="theme-color" content="#1a1a2e" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="TacticalArena" />
+    
+    <!-- Prevent zooming on mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no" />
+    
+    <!-- Performance hints -->
+    <link rel="preload" href="/textures/grass.png" as="image" />
+    <link rel="preload" href="/textures/asphalt.png" as="image" />
+    <link rel="preload" href="/sounds/hit.mp3" as="audio" />
+    
+    <title>TacticalArena - 3D Tactical Arena Shooter</title>
+    
+    <style>
+      /* Critical CSS for loading state */
+      body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        color: white;
+        font-family: 'Inter', system-ui, sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+      }
+      
+      #root {
+        width: 100%;
+        height: 100%;
+        position: fixed;
+        top: 0;
+        left: 0;
+      }
+      
+      /* Loading screen */
+      .loading-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+      
+      .loading-logo {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 2rem;
+        color: #4dabf7;
+        text-shadow: 0 0 20px rgba(77, 171, 247, 0.5);
+      }
+      
+      .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid rgba(77, 171, 247, 0.3);
+        border-top: 3px solid #4dabf7;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 1rem;
+      }
+      
+      .loading-text {
+        font-size: 1.1rem;
+        color: #94a3b8;
+        margin-bottom: 0.5rem;
+      }
+      
+      .loading-tip {
+        font-size: 0.9rem;
+        color: #64748b;
+        text-align: center;
+        max-width: 400px;
+        line-height: 1.4;
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      /* Hide loading screen when React takes over */
+      .app-loaded .loading-screen {
+        display: none;
+      }
+      
+      /* Disable text selection in game */
+      canvas {
+        user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        touch-action: none;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      
+      /* Disable context menu on canvas */
+      canvas {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        -khtml-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        outline: none;
+      }
+      
+      /* Performance optimizations */
+      * {
+        box-sizing: border-box;
+      }
+      
+      /* Disable highlighting and selection in game areas */
+      .game-container,
+      .game-hud {
+        user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        -webkit-touch-callout: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading screen shown until React loads -->
+    <div class="loading-screen" id="loading-screen">
+      <div class="loading-logo">🎯 TacticalArena</div>
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Loading tactical combat systems...</div>
+      <div class="loading-tip">
+        Tip: Use WASD to move, mouse to look around, and LMB to fire!
+      </div>
+    </div>
+    
+    <!-- React app root -->
+    <div id="root"></div>
+    
+    <!-- Game initialization script -->
+    <script>
+      // Global game configuration
+      window.GAME_CONFIG = {
+        DEBUG: !window.location.hostname.includes('tacticalarena.com'),
+        API_BASE: '',
+        SOCKET_PATH: '/socket.io/',
+        MAX_RECONNECT_ATTEMPTS: 5,
+        RECONNECT_DELAY: 1000,
+      };
+      
+      // Performance monitoring
+      window.GAME_PERFORMANCE = {
+        startTime: Date.now(),
+        loadTimes: {},
+        errors: [],
+      };
+      
+      // Mark loading start
+      window.GAME_PERFORMANCE.loadTimes.start = Date.now();
+      
+      // Disable right-click context menu in production
+      if (!window.GAME_CONFIG.DEBUG) {
+        document.addEventListener('contextmenu', e => e.preventDefault());
+      }
+      
+      // Disable F12 and other dev tools shortcuts in production
+      if (!window.GAME_CONFIG.DEBUG) {
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'F12' || 
+              (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+              (e.ctrlKey && e.shiftKey && e.key === 'C') ||
+              (e.ctrlKey && e.key === 'U')) {
+            e.preventDefault();
+            return false;
+          }
+        });
+      }
+      
+      // Mobile viewport handling
+      function setMobileViewport() {
+        const viewport = document.querySelector('meta[name="viewport"]');
+        if (viewport && /Mobile|Android|iPhone|iPad/.test(navigator.userAgent)) {
+          viewport.setAttribute('content', 
+            'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no'
+          );
+        }
+      }
+      setMobileViewport();
+      
+      // Hide address bar on mobile
+      function hideAddressBar() {
+        if (/Mobile|Android|iPhone|iPad/.test(navigator.userAgent)) {
+          setTimeout(() => {
+            window.scrollTo(0, 1);
+          }, 0);
+        }
+      }
+      window.addEventListener('load', hideAddressBar);
+      window.addEventListener('orientationchange', hideAddressBar);
+      
+      // Preload critical game assets
+      function preloadAssets() {
+        const assets = [
+          '/textures/grass.png',
+          '/textures/asphalt.png',
+          '/textures/wood.jpg',
+          '/sounds/hit.mp3',
+          '/sounds/success.mp3'
+        ];
+        
+        assets.forEach(asset => {
+          if (asset.includes('.mp3')) {
+            const audio = new Audio(asset);
+            audio.preload = 'auto';
+          } else {
+            const img = new Image();
+            img.src = asset;
+          }
+        });
+      }
+      
+      // Error tracking
+      window.addEventListener('error', function(e) {
+        window.GAME_PERFORMANCE.errors.push({
+          message: e.message,
+          filename: e.filename,
+          lineno: e.lineno,
+          colno: e.colno,
+          timestamp: Date.now()
+        });
+        
+        // Log to console in debug mode
+        if (window.GAME_CONFIG.DEBUG) {
+          console.error('Game Error:', e);
+        }
+      });
+      
+      // Unhandled promise rejection tracking
+      window.addEventListener('unhandledrejection', function(e) {
+        window.GAME_PERFORMANCE.errors.push({
+          message: e.reason.toString(),
+          type: 'unhandled_promise',
+          timestamp: Date.now()
+        });
+        
+        if (window.GAME_CONFIG.DEBUG) {
+          console.error('Unhandled Promise Rejection:', e.reason);
+        }
+      });
+      
+      // Hide loading screen when React app is ready
+      window.hideLoadingScreen = function() {
+        const loadingScreen = document.getElementById('loading-screen');
+        if (loadingScreen) {
+          loadingScreen.style.opacity = '0';
+          loadingScreen.style.transition = 'opacity 0.5s ease';
+          setTimeout(() => {
+            loadingScreen.style.display = 'none';
+            document.body.classList.add('app-loaded');
+          }, 500);
+        }
+        
+        // Mark app load complete
+        window.GAME_PERFORMANCE.loadTimes.appReady = Date.now();
+        
+        if (window.GAME_CONFIG.DEBUG) {
+          console.log('Game loaded in', 
+            window.GAME_PERFORMANCE.loadTimes.appReady - window.GAME_PERFORMANCE.loadTimes.start, 
+            'ms'
+          );
+        }
+      };
+      
+      // Start asset preloading
+      preloadAssets();
+    </script>
+    
+    <!-- Module script for React app -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
