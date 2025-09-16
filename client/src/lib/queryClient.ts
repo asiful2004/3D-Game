@@ -3,6 +3,10 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
+    // Don't throw for 401 errors in some contexts - they're expected
+    if (res.status === 401 && res.url?.includes('/auth/me')) {
+      return; // Silently handle auth check failures
+    }
     throw new Error(`${res.status}: ${text}`);
   }
 }

@@ -25,11 +25,25 @@ const queryClient = new QueryClient({
 });
 
 function App() {
-  const { initialize } = useAuth();
+  const { initialize, isLoading } = useAuth();
 
   useEffect(() => {
     initialize();
   }, [initialize]);
+
+  // Show loading only briefly during auth initialization
+  if (isLoading) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <div className="text-white text-lg">Loading...</div>
+          </div>
+        </div>
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>

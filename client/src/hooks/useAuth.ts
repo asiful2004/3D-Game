@@ -35,6 +35,7 @@ export function useAuth() {
           isLoading: false,
         });
       } else {
+        // Don't log 401 errors as they're expected for unauthenticated users
         setAuthState({
           user: null,
           isAuthenticated: false,
@@ -42,7 +43,10 @@ export function useAuth() {
         });
       }
     } catch (error) {
-      console.error("Auth initialization error:", error);
+      // Only log actual errors, not authentication failures
+      if (error instanceof Error && !error.message.includes('401')) {
+        console.error("Auth initialization error:", error);
+      }
       setAuthState({
         user: null,
         isAuthenticated: false,
